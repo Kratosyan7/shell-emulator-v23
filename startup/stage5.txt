@@ -1,0 +1,24 @@
+# Этап 5: команда rm (архив deep.zip)
+ls /home/user
+rm /home/user/hello.txt
+ls /home/user
+rm /tmp/access.log /etc/app/settings.conf
+ls /tmp /etc/app
+# Каталог удаляется только с ключом -r
+rm /home/user/docs
+rm -r /home/user/docs
+ls /home/user
+# Отсутствующий путь: ошибка или пропуск с ключом -f
+rm missing.txt
+rm -f missing.txt
+# Корень и текущий каталог удалить нельзя
+cd /home/user
+rm -r .
+rm -r /home
+rm -r /
+cd /
+rm -rf home tmp etc
+ls
+# Неверные аргументы
+rm
+rm -z

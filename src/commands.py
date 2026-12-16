@@ -7,7 +7,7 @@
 import base64
 from itertools import groupby
 
-from vfs import Directory, Vfs
+from vfs import Directory, Vfs, VfsError
 
 
 class CommandError(Exception):
@@ -126,4 +126,36 @@ def uniq(vfs: Vfs, args: list[str]) -> str:
     return "\n".join(lines)
 
 
-COMMANDS = {"ls": ls, "cd": cd, "cat": cat, "uniq": uniq}
+def check_removal(vfs: Vfs, path: str, recursive: bool) -> list[str]:
+    """Проверяет, что путь можно удалить, и возвращает его части."""
+    names, node = vfs.find(path)
+    if isinstance(node, dict) and not recursive:
+        raise CommandError(f"{path}: это каталог, нужен ключ -r")
+    if names == vfs.cwd[:len(names)]:
+        raise CommandError(
+            f"{path}: нельзя удалить текущий каталог или каталог над ним")
+    return names
+
+
+def rm(vfs: Vfs, args: list[str]) -> str:
+    """Удаляет файлы и каталоги из памяти.
+
+    Сначала проверяются все пути. Если хотя бы один удалить нельзя, не
+    удаляется ничего.
+    """
+    options, paths = parse_options(args, "fr")
+    if not paths and "f" not in options:
+        raise CommandError("не указан путь")
+    targets = []
+    for path in paths:
+        try:
+            targets.append(check_removal(vfs, path, "r" in options))
+        except VfsError:
+            if "f" not in options:
+                raise
+    for names in targets:
+        vfs.remove(names)
+    return ""
+
+
+COMMANDS = {"ls": ls, "cd": cd, "cat": cat, "uniq": uniq, "rm": rm}

@@ -1,9 +1,13 @@
 """Тесты команд эмулятора."""
 
+import copy
+import tempfile
 import unittest
+import zipfile
+from pathlib import Path
 
 from shell import Shell, ShellError
-from vfs import Vfs
+from vfs import Vfs, load_zip
 
 TREE = {
     "docs": {"old": {"a.txt": b"A\n"}, "b.txt": b"B"},
@@ -20,7 +24,7 @@ class CommandTest(unittest.TestCase):
     def setUp(self) -> None:
         """Создаёт оболочку."""
         self.shell = Shell()
-        self.shell.vfs = Vfs(TREE)
+        self.shell.vfs = Vfs(copy.deepcopy(TREE))
 
     def check(self, line: str, expected: str) -> None:
         """Сравнивает вывод команды с ожидаемым."""
@@ -117,6 +121,48 @@ class TestUniq(CommandTest):
         """Нужен ровно один текстовый файл."""
         self.check_errors("uniq", "uniq docs", "uniq icon.bin", "uniq none",
                           "uniq colors.txt colors.txt", "uniq -x colors.txt")
+
+
+class TestRm(CommandTest):
+    """Команда rm."""
+
+    def test_files(self) -> None:
+        """Удаляются все указанные файлы."""
+        self.check("rm colors.txt docs/b.txt 'two words'", "")
+        self.check("ls", "docs\nicon.bin")
+        self.check("ls docs", "old")
+
+    def test_recursive(self) -> None:
+        """Ключ -r удаляет каталог с содержимым, пути могут вкладываться."""
+        self.check("rm -r docs docs/old docs/old/a.txt", "")
+        self.check_errors("ls docs")
+
+    def test_force(self) -> None:
+        """Ключ -f пропускает отсутствующие пути."""
+        self.check("rm -f none colors.txt", "")
+        self.check("rm -f", "")
+        self.check("ls", "docs\nicon.bin\ntwo words")
+
+    def test_errors_remove_nothing(self) -> None:
+        """Если один из путей удалить нельзя, остальные не удаляются."""
+        self.shell.execute("cd docs/old")
+        self.check_errors(
+            "rm", "rm /colors.txt none", "rm /colors.txt /docs",
+            "rm -r /", "rm -rf .", "rm -r /colors.txt ..", "rm -x a.txt",
+            "rm -f /docs")
+        self.assertEqual(self.shell.vfs.root, TREE)
+
+    def test_archive_is_not_changed(self) -> None:
+        """После удаления архив на диске остаётся прежним."""
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "vfs.zip"
+            with zipfile.ZipFile(path, "w") as archive:
+                archive.writestr("a/b.txt", "text")
+            before = path.read_bytes()
+            self.shell.vfs = Vfs(load_zip(path))
+            self.shell.execute("rm -r a")
+            self.assertEqual(self.shell.vfs.root, {})
+            self.assertEqual(path.read_bytes(), before)
 
 
 if __name__ == "__main__":

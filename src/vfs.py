@@ -119,3 +119,10 @@ class Vfs:
         if not isinstance(node, dict):
             raise VfsError(f"{path}: не каталог")
         self.cwd = names
+
+    def remove(self, names: list[str]) -> None:
+        """Удаляет узел из дерева в памяти; архив не меняется."""
+        parent = self.root
+        for name in names[:-1]:
+            parent = parent.get(name, {})
+        parent.pop(names[-1], None)
