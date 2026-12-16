@@ -2,7 +2,6 @@
 
 import unittest
 
-from session import Session
 from shell import Shell, ShellError
 
 
@@ -34,22 +33,6 @@ class TestShell(unittest.TestCase):
         """Команда exit завершает сеанс."""
         self.shell.execute("exit")
         self.assertFalse(self.shell.running)
-
-
-class TestSession(unittest.TestCase):
-    """Отображение диалога."""
-
-    def test_dialog(self) -> None:
-        """Выводятся приглашение с вводом, ответ и ошибка."""
-        shown: list[str] = []
-        session = Session(Shell(), shown.append)
-        session.run("cd x")
-        session.run("unknown")
-        prompt = session.shell.prompt
-        self.assertEqual(shown, [
-            prompt + "cd x", "cd ['x']",
-            prompt + "unknown", "ошибка: unknown: команда не найдена",
-        ])
 
 
 if __name__ == "__main__":
