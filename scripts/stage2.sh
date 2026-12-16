@@ -5,6 +5,7 @@ set -u
 cd "$(dirname "$0")/.."
 
 rm -f out/stage2.xml
+"${PYTHON:-python3}" scripts/make_vfs.py
 
 show() {
     echo "=== ./run.sh run $* ==="

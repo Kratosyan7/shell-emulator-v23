@@ -6,6 +6,7 @@ import socket
 
 from commands import COMMANDS
 from parser import ParseError, split_line
+from vfs import Directory
 
 
 class ShellError(Exception):
@@ -13,11 +14,12 @@ class ShellError(Exception):
 
 
 class Shell:
-    """Состояние сеанса: пользователь, узел и признак работы."""
+    """Состояние сеанса: пользователь, узел, VFS и признак работы."""
 
     def __init__(self) -> None:
         """Берёт имя пользователя и узла из реальной ОС."""
         self.identity = f"{getpass.getuser()}@{socket.gethostname()}"
+        self.root: Directory = {}
         self.running = True
 
     @property

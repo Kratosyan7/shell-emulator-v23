@@ -13,6 +13,8 @@ def main() -> None:
     root = tk.Tk()
     window = Window(root, Shell())
     window.write(describe(options))
+    if options.vfs:
+        window.session.open_vfs(options.vfs)
     if options.log:
         window.session.open_journal(options.log)
     if options.script:
