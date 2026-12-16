@@ -68,3 +68,54 @@ def count_nodes(root: Directory) -> tuple[int, int]:
             else:
                 files += 1
     return directories, files
+
+
+class Vfs:
+    """Дерево каталогов и текущий каталог."""
+
+    def __init__(self, root: Directory | None = None) -> None:
+        """Принимает корневой каталог, по умолчанию пустой."""
+        self.root = {} if root is None else root
+        self.cwd: list[str] = []
+
+    @property
+    def location(self) -> str:
+        """Абсолютный путь текущего каталога."""
+        return "/" + "/".join(self.cwd)
+
+    def find(self, path: str) -> tuple[list[str], Directory | bytes]:
+        """Возвращает части абсолютного пути и найденный узел."""
+        if not path:
+            raise VfsError("пустой путь")
+        names = [] if path.startswith("/") else list(self.cwd)
+        nodes = [self.root]
+        for name in names:
+            nodes.append(nodes[-1][name])
+        for part in path.strip("/").split("/"):
+            if not isinstance(nodes[-1], dict):
+                raise VfsError(f"{path}: не каталог")
+            if part == "..":
+                del names[-1:]
+                nodes = nodes[:len(names) + 1]
+            elif part not in ("", "."):
+                if part not in nodes[-1]:
+                    raise VfsError(f"{path}: нет такого файла или каталога")
+                names.append(part)
+                nodes.append(nodes[-1][part])
+        if path.endswith("/") and not isinstance(nodes[-1], dict):
+            raise VfsError(f"{path}: не каталог")
+        return names, nodes[-1]
+
+    def read(self, path: str) -> bytes:
+        """Возвращает содержимое файла."""
+        _, node = self.find(path)
+        if isinstance(node, dict):
+            raise VfsError(f"{path}: это каталог")
+        return node
+
+    def change_directory(self, path: str) -> None:
+        """Меняет текущий каталог."""
+        names, node = self.find(path)
+        if not isinstance(node, dict):
+            raise VfsError(f"{path}: не каталог")
+        self.cwd = names

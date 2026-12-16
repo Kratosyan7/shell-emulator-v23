@@ -3,6 +3,7 @@
 import unittest
 
 from shell import Shell, ShellError
+from vfs import Vfs
 
 
 class TestShell(unittest.TestCase):
@@ -12,11 +13,11 @@ class TestShell(unittest.TestCase):
         """Создаёт новую оболочку."""
         self.shell = Shell()
 
-    def test_stubs(self) -> None:
-        """Заглушки выводят имя и аргументы."""
-        self.assertEqual(self.shell.execute("ls 'a b' c"),
-                         "ls ['a b', 'c']")
-        self.assertEqual(self.shell.execute("cd /"), "cd ['/']")
+    def test_prompt(self) -> None:
+        """Приглашение содержит текущий каталог."""
+        self.shell.vfs = Vfs({"a": {"b": {}}})
+        self.shell.execute("cd a/b")
+        self.assertEqual(self.shell.prompt, f"{self.shell.identity}:/a/b$ ")
 
     def test_empty_line(self) -> None:
         """Пустая строка ничего не делает."""
@@ -24,7 +25,7 @@ class TestShell(unittest.TestCase):
 
     def test_errors(self) -> None:
         """Неизвестная команда и незакрытая кавычка — ошибки."""
-        for line in ("unknown", "ls 'a", "exit now"):
+        for line in ("unknown", "ls 'a", "exit now", "ls none"):
             with self.subTest(line=line), self.assertRaises(ShellError):
                 self.shell.execute(line)
         self.assertTrue(self.shell.running)

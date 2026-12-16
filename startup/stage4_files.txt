@@ -1,0 +1,7 @@
+# Этап 4: имена с пробелами, пустой и двоичный файлы (архив files.zip)
+ls -l
+cat 'my file.txt'
+cat empty.txt
+cat pixel.png
+uniq -c colors.txt
+uniq pixel.png

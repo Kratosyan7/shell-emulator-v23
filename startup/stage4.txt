@@ -1,0 +1,26 @@
+# Этап 4: ls, cd, cat, uniq (архив deep.zip)
+ls
+ls -l
+ls /home/user/docs /etc/app/settings.conf
+cd home/user/docs
+ls -al
+cat book.txt old/draft.txt
+cat -n book.txt
+cd ..
+cat "hello.txt"
+cd /tmp
+cat access.log
+uniq access.log
+uniq -c access.log
+uniq -d access.log
+uniq -u access.log
+cd
+# Ошибки
+ls missing
+ls -z
+cd /tmp/access.log
+cd home tmp
+cat
+cat /home
+uniq
+uniq /home

@@ -64,7 +64,7 @@ class TestLoadZip(unittest.TestCase):
         session = Session(Shell(), shown.append)
         session.open_vfs(self.path)
         self.assertIn("ошибка: не удалось загрузить", shown[0])
-        self.assertEqual(session.shell.root, {})
+        self.assertEqual(session.shell.vfs.root, {})
         session.open_vfs(self.make(("a/b", b"")))
         self.assertEqual(
             shown[1], "[vfs] загружен архив vfs.zip: каталогов 1, файлов 1")

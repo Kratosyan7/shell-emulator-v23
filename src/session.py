@@ -5,7 +5,7 @@ from pathlib import Path
 
 from journal import Journal, JournalError
 from shell import Shell, ShellError
-from vfs import VfsError, count_nodes, load_zip
+from vfs import Vfs, VfsError, count_nodes, load_zip
 
 COMMENT = "#"
 
@@ -22,11 +22,11 @@ class Session:
     def open_vfs(self, path: Path) -> None:
         """Загружает VFS; при ошибке остаётся пустая."""
         try:
-            self.shell.root = load_zip(path)
+            self.shell.vfs = Vfs(load_zip(path))
         except VfsError as error:
             self.write(f"ошибка: {error}")
             return
-        directories, files = count_nodes(self.shell.root)
+        directories, files = count_nodes(self.shell.vfs.root)
         self.write(f"[vfs] загружен архив {path.name}: "
                    f"каталогов {directories}, файлов {files}")
 
